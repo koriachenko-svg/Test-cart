@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PanKoncert Modern Ticket Operator Variant</title>
+  <style>
+    :root {
+      --bg: #f7f7fc;
+      --bg-2: #eef2fb;
+      --panel: rgba(255, 255, 255, 0.96);
+      --panel-strong: #ffffff;
+      --line: rgba(30, 41, 59, 0.12);
+      --text: #0f172a;
+      --muted: #5b6475;
+      --brand: #1f7aff;
+      --brand-strong: #0057d9;
+      --brand-soft: #e8f1ff;
+      --accent: #ff6b2c;
+      --accent-strong: #ff8a00;
+      --accent-soft: #fff2e8;
+      --success: #109669;
+      --shadow: 0 18px 48px rgba(15, 23, 42, 0.08);
+      --content: 1460px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      font-family: "Segoe UI", Inter, system-ui, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(31, 122, 255, 0.11), transparent 28%),
+        radial-gradient(circle at top left, rgba(255, 138, 0, 0.12), transparent 28%),
+        radial-gradient(circle at 50% -10%, rgba(255, 107, 44, 0.08), transparent 24%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+    }
+
+    .shell {
+      width: min(calc(100% - 28px), var(--content));
+      margin: 0 auto;
+      padding: 16px 0 96px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: white;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--brand), var(--brand-strong));
+      box-shadow: 0 12px 24px rgba(10, 132, 255, 0.22);
+    }
+
+    .lang {
+      display: flex;
+      gap: 8px;
+    }
+
+    .lang span {
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .lang .active {
+      color: var(--brand-strong);
+      background: var(--brand-soft);
+      border-color: rgba(10, 132, 255, 0.16);
+    }
+
+    .operator-bar {
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.97), rgba(255, 249, 244, 0.98)),
+        linear-gradient(180deg, rgba(255,255,255,0.94), rgba(255,255,255,0.98));
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+
+    .operator-bar::before {
+      content: "";
+      position: absolute;
+      inset: -20% auto auto -4%;
+      width: 340px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(255, 138, 0, 0.16), transparent 68%);
+      pointer-events: none;
+    }
+
+    .operator-bar::after {
+      content: "";
+      position: absolute;
+      inset: auto -2% -34% auto;
+      width: 360px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(31, 122, 255, 0.12), transparent 68%);
+      pointer-events: none;
+    }
+
+    .operator-grid {
+      display: grid;
+      grid-template-columns: 94px minmax(0, 1.25fr) minmax(420px, 0.95fr);
+      gap: 16px;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .poster-thumb {
+      width: 94px;
+      aspect-ratio: 3 / 4;
+      border-radius: 14px;
+      background:
+        linear-gradient(180deg, rgba(0,0,0,0.04), rgba(0,0,0,0.18)),
+        url("./web552_3.jpg");
+      background-size: cover;
+      background-position: center;
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.14);
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .poster-thumb:hover {
+      transform: translateY(-1px) scale(1.015);
+      box-shadow: 0 18px 34px rgba(15, 23, 42, 0.18);
+    }
+
+    .event-kicker {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(255, 138, 0, 0.14), rgba(31, 122, 255, 0.1));
+      color: #8a4d00;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(28px, 3.4vw, 40px);
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      text-wrap: balance;
+    }
+
+    .event-subline {
+      color: #455065;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .event-subline strong {
+      color: var(--text);
+    }
+
+    .operator-meta {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .meta-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      align-items: start;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(246,249,255,0.98));
+      border: 1px solid rgba(31, 122, 255, 0.08);
+      min-height: 76px;
+    }
+
+    .meta-row small {
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 11px;
+    }
+
+    .meta-row strong {
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.78fr) 356px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .main-grid.focus-mode {
+      grid-template-columns: 1fr;
+    }
+
+    .main-grid.focus-mode .summary {
+      display: none;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .hall-panel {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hall-toolbar,
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hall-toolbar { margin-bottom: 14px; }
+    .section-head { margin-bottom: 14px; }
+
+    .focus-toggle {
+      padding: 12px 16px;
+      border: 1px solid rgba(10, 132, 255, 0.16);
+      border-radius: 999px;
+      background: linear-gradient(180deg, #fff7ef, #ffefe2);
+      color: var(--brand-strong);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .toolbar-note,
+    .section-head p {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 0;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 27px;
+      letter-spacing: -0.03em;
+    }
+
+    .step-badge {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #eef6ff;
+      color: var(--brand-strong);
+      font-size: 12px;
+      border: 1px solid rgba(10, 132, 255, 0.12);
+    }
+
+    .steps {
+      margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .step {
+      min-height: 44px;
+      padding: 1px;
+      clip-path: polygon(0% 0%, calc(100% - 10px) 0%, 100% 50%, calc(100% - 10px) 100%, 0% 100%, 10px 50%);
+      background: rgba(59, 73, 98, 0.14);
+    }
+
+    .step-inner {
+      height: 100%;
+      min-height: 42px;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      clip-path: polygon(0% 0%, calc(100% - 10px) 0%, 100% 50%, calc(100% - 10px) 100%, 0% 100%, 10px 50%);
+      background: #ffffff;
+    }
+
+    .step.active {
+      background: rgba(10, 132, 255, 0.28);
+    }
+
+    .step.active .step-inner {
+      background: linear-gradient(135deg, #fff4ea, #eef6ff);
+    }
+
+    .step strong {
+      font-size: 12px;
+      line-height: 1.2;
+    }
+
+    .step span {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+
+    .stage {
+      margin-bottom: 14px;
+      padding: 12px 16px;
+      border-radius: 999px;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--brand-strong);
+      background: linear-gradient(90deg, #fff3e8, #eef5ff 48%, #fff7e9);
+      border: 1px solid rgba(255, 107, 44, 0.1);
+    }
+
+    .seat-map {
+      padding: 14px;
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at top, rgba(255, 138, 0, 0.1), transparent 26%),
+        radial-gradient(circle at 85% 12%, rgba(31, 122, 255, 0.08), transparent 22%),
+        linear-gradient(180deg, #ffffff, #f7faff);
+      border: 1px solid var(--line);
+    }
+
+    .scheme-layout {
+      display: grid;
+      grid-template-columns: .9fr 1.45fr .9fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .side-sectors { display: grid; gap: 12px; }
+
+    .sector-card, .parterre {
+      padding: 12px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.92);
+      border: 1px solid rgba(30, 41, 59, 0.1);
+    }
+
+    .parterre { border-radius: 20px; }
+
+    .sector-label, .parterre-label {
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      text-align: center;
+    }
+
+    .parterre-grid { display: grid; gap: 10px; }
+
+    .row-block {
+      display: grid;
+      grid-template-columns: 1fr 52px 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .aisle {
+      min-height: 34px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(10,132,255,.05), rgba(10,132,255,.02));
+      border: 1px dashed rgba(10, 132, 255, 0.14);
+      color: #6b7280;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .seat-group {
+      display: grid;
+      grid-template-columns: repeat(16, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .seat-group.compact { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 7px; }
+    .seat-group.medium { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 7px; }
+
+    .seat {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      box-shadow: inset 0 -4px 10px rgba(148, 163, 184, 0.08);
+      cursor: pointer;
+      transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+    }
+
+    .seat:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 16px rgba(15, 23, 42, 0.08), inset 0 -4px 10px rgba(148, 163, 184, 0.08);
+    }
+
+    .seat:focus-visible {
+      outline: 2px solid rgba(31, 122, 255, 0.4);
+      outline-offset: 2px;
+    }
+
+    .seat.premium {
+      background: #dceeff;
+      border-color: rgba(10, 132, 255, 0.18);
+    }
+
+    .seat.selected {
+      background: linear-gradient(180deg, var(--accent-strong), var(--accent));
+      border-color: rgba(255, 107, 44, 0.38);
+      box-shadow: 0 0 0 3px rgba(255, 107, 44, 0.14);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.92);
+      border: 1px solid var(--line);
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .summary {
+      position: sticky;
+      top: 24px;
+      padding: 14px;
+      background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(248,250,252,.96));
+    }
+
+    .basket-header {
+      padding: 16px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #fff1e3, #eef5ff 58%, #f7fbff);
+      border: 1px solid rgba(255, 107, 44, 0.12);
+      margin-bottom: 12px;
+    }
+
+    .basket-header small {
+      display: block;
+      margin-bottom: 5px;
+      color: #63708a;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .basket-header strong {
+      display: block;
+      font-size: 18px;
+      line-height: 1.28;
+      margin-bottom: 8px;
+    }
+
+    .basket-header .meta {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .basket-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 0 10px;
+    }
+
+    .basket-title h3 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: -0.03em;
+    }
+
+    .basket-badge {
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: var(--success);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .basket-block {
+      padding: 14px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #ffffff, #f9fbff);
+      border: 1px solid rgba(30, 41, 59, 0.1);
+      margin-bottom: 12px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.82);
+    }
+
+    .summary-subtitle, .basket-subtitle, .ticket-meta, .summary-line, .microcopy {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .summary-subtitle, .basket-subtitle { margin: 0 0 10px; }
+
+    .summary-highlight {
+      margin: 0 0 12px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #fff4ef, #fff9f7);
+      border: 1px solid rgba(255, 106, 61, 0.12);
+      color: #7b4b39;
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    .ticket-list { display: grid; gap: 0; }
+
+    .ticket {
+      padding: 12px;
+      border-top: 1px solid rgba(30, 41, 59, 0.06);
+      margin-top: 8px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #ffffff, #f8fbff);
+      border: 1px solid rgba(30, 41, 59, 0.08);
+      border-left: 4px solid rgba(10, 132, 255, 0.28);
+    }
+
+    .ticket:first-of-type { border-top: none; margin-top: 0; }
+
+    .ticket-top, .summary-line, .summary-total {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ticket-top strong { font-size: 14px; line-height: 1.35; }
+    .ticket-top {
+      align-items: flex-start;
+    }
+
+    .ticket-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .ticket-price { color: var(--brand-strong); font-weight: 800; white-space: nowrap; }
+    .ticket-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .ticket-remove {
+      width: 32px;
+      height: 32px;
+      border: 1px solid rgba(30, 41, 59, 0.12);
+      border-radius: 10px;
+      background: #ffffff;
+      color: #607089;
+      font-size: 0;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background .16s ease, color .16s ease, border-color .16s ease;
+    }
+
+    .ticket-remove::before {
+      content: "x";
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .ticket-remove:hover {
+      background: #fff2eb;
+      color: #c04a22;
+      border-color: rgba(255, 107, 44, 0.2);
+    }
+
+    .ticket-empty {
+      padding: 14px;
+      border-radius: 14px;
+      background: #fbfcff;
+      border: 1px dashed rgba(30, 41, 59, 0.14);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .promo-link { color: var(--brand-strong); font-weight: 700; text-decoration: none; font-size: 13px; }
+
+    .summary-block { display: grid; gap: 12px; }
+
+    .summary-total {
+      margin-top: 10px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(30, 41, 59, 0.12);
+      font-size: 18px;
+    }
+
+    .summary-total strong:last-child {
+      font-size: 34px;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      color: var(--accent);
+    }
+
+    .cta {
+      width: 100%;
+      padding: 18px 22px;
+      border-radius: 16px;
+      border: none;
+      color: white;
+      background: linear-gradient(180deg, var(--brand), var(--brand-strong));
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 14px 28px rgba(10, 132, 255, 0.22);
+    }
+
+    .microcopy {
+      margin-top: 14px;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .payment-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .payment-pill {
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(30, 41, 59, 0.1);
+      background: rgba(255,255,255,.92);
+      color: #556274;
+      font-size: 13px;
+    }
+
+    .mobile-basket {
+      display: none;
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      z-index: 1100;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.98);
+      border: 1px solid rgba(30, 41, 59, 0.1);
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.16);
+      backdrop-filter: blur(14px);
+      overflow: hidden;
+    }
+
+    .mobile-basket > summary {
+      list-style: none;
+    }
+
+    .mobile-basket > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .mobile-basket-handle {
+      width: 44px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(96, 112, 137, 0.28);
+      margin: 0 0 10px;
+    }
+
+    .mobile-basket-head {
+      display: block;
+      padding: 10px 14px 8px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .mobile-basket-head-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mobile-basket-title {
+      min-width: 0;
+    }
+
+    .mobile-basket-title strong,
+    .mobile-basket-total strong {
+      display: block;
+      font-size: 14px;
+      line-height: 1.2;
+    }
+
+    .mobile-basket-title span,
+    .mobile-basket-total span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .mobile-basket-preview {
+      margin: 0 14px 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(248, 251, 255, 0.96);
+      border: 1px solid rgba(30, 41, 59, 0.08);
+      color: #455065;
+      font-size: 12px;
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mobile-basket-toggle {
+      flex-shrink: 0;
+      padding: 8px 12px;
+      border: 1px solid rgba(30, 41, 59, 0.1);
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--brand-strong);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mobile-basket-body {
+      max-height: 220px;
+      overflow: auto;
+      padding: 0 14px 12px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .mobile-basket:not([open]) .mobile-basket-body,
+    .mobile-basket-body[hidden] {
+      display: none !important;
+    }
+
+    .mobile-basket-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .mobile-basket-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #ffffff, #f8fbff);
+      border: 1px solid rgba(30, 41, 59, 0.08);
+    }
+
+    .mobile-basket-item strong {
+      display: block;
+      font-size: 13px;
+      line-height: 1.3;
+    }
+
+    .mobile-basket-item span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .mobile-basket-item-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .mobile-basket-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .mobile-basket-remove {
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      border: 1px solid rgba(30, 41, 59, 0.12);
+      background: #ffffff;
+      color: #607089;
+      font-size: 0;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .mobile-basket-remove::before {
+      content: "x";
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .mobile-basket-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 2px;
+    }
+
+    .mobile-basket-cta {
+      width: 100%;
+      padding: 14px 16px;
+      border: none;
+      border-radius: 14px;
+      color: white;
+      background: linear-gradient(180deg, var(--brand), var(--brand-strong));
+      font-size: 15px;
+      font-weight: 800;
+      box-shadow: 0 10px 24px rgba(10, 132, 255, 0.2);
+      cursor: pointer;
+    }
+
+    .poster-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 1200;
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      transition: opacity .22s ease;
+    }
+
+    .poster-overlay.open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .poster-modal {
+      width: min(92vw, 520px);
+      border-radius: 26px;
+      overflow: hidden;
+      background: #ffffff;
+      border: 1px solid rgba(30, 41, 59, 0.1);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+      transform: translateY(10px) scale(.985);
+      transition: transform .24s ease;
+    }
+
+    .poster-overlay.open .poster-modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .poster-modal-art {
+      aspect-ratio: 3 / 4;
+      background:
+        linear-gradient(180deg, rgba(0,0,0,0.06), rgba(0,0,0,0.22)),
+        url("./web552_3.jpg");
+      background-size: cover;
+      background-position: center;
+    }
+
+    .poster-modal-body {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .poster-close {
+      border: 1px solid rgba(30, 41, 59, 0.1);
+      background: white;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (max-width: 1180px) {
+      .operator-grid {
+        grid-template-columns: 94px minmax(0, 1fr);
+      }
+
+      .operator-meta {
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .summary {
+        position: static;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .shell {
+        width: min(calc(100% - 16px), var(--content));
+        padding: 10px 0 244px;
+      }
+
+      .topbar {
+        margin-bottom: 10px;
+      }
+
+      .brand {
+        gap: 8px;
+        font-size: 10px;
+        letter-spacing: 0.08em;
+      }
+
+      .brand-mark {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+      }
+
+      .lang span {
+        padding: 7px 10px;
+        font-size: 12px;
+      }
+
+      .operator-bar, .hall-panel, .summary {
+        padding: 14px;
+        border-radius: 20px;
+      }
+
+      .operator-bar {
+        margin-bottom: 12px;
+      }
+
+      .operator-grid {
+        grid-template-columns: 68px minmax(0, 1fr);
+        gap: 10px;
+      }
+
+      .poster-thumb {
+        width: 68px;
+        border-radius: 10px;
+      }
+
+      .event-kicker {
+        margin-bottom: 6px;
+        padding: 6px 9px;
+        font-size: 10px;
+      }
+
+      h1 {
+        font-size: 22px;
+        line-height: 0.98;
+        margin-bottom: 4px;
+      }
+
+      .event-subline {
+        display: none;
+      }
+
+      .operator-meta,
+      .event-meta {
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .meta-row {
+        padding: 9px 10px;
+        min-height: auto;
+        border-radius: 12px;
+      }
+
+      .meta-row small {
+        font-size: 10px;
+      }
+
+      .meta-row strong {
+        font-size: 12px;
+        line-height: 1.3;
+      }
+
+      .hall-panel {
+        padding-top: 12px;
+      }
+
+      .section-head {
+        order: 4;
+      }
+
+      .steps {
+        order: 5;
+      }
+
+      .stage {
+        order: 2;
+      }
+
+      .seat-map {
+        order: 3;
+      }
+
+      .hall-toolbar,
+      .section-head {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .hall-toolbar {
+        margin-bottom: 10px;
+      }
+
+      .focus-toggle {
+        padding: 10px 14px;
+        font-size: 13px;
+      }
+
+      .toolbar-note,
+      .section-head p {
+        font-size: 12px;
+      }
+
+      .section-head {
+        margin-bottom: 10px;
+      }
+
+      .section-head h2 {
+        font-size: 22px;
+      }
+
+      .steps {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 10px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      .steps::-webkit-scrollbar {
+        display: none;
+      }
+
+      .step,
+      .step-inner {
+        clip-path: none;
+        border-radius: 12px;
+      }
+
+      .step {
+        min-width: 110px;
+        flex: 0 0 auto;
+      }
+
+      .step-inner {
+        min-height: 34px;
+        padding: 6px 10px;
+      }
+
+      .step span {
+        display: none;
+      }
+
+      .stage {
+        margin-bottom: 10px;
+        padding: 10px 14px;
+        font-size: 12px;
+      }
+
+      .seat-map {
+        padding: 10px;
+        border-radius: 18px;
+      }
+
+      .scheme-layout { grid-template-columns: 1fr; }
+      .row-block { grid-template-columns: 1fr 34px 1fr; gap: 6px; }
+      .seat-group { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; }
+      .seat-group.compact, .seat-group.medium { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+
+      .summary {
+        display: none;
+      }
+
+      .mobile-basket {
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">PK</div>
+        <div>PanKoncert Modern Operator Variant</div>
+      </div>
+      <div class="lang">
+        <span class="active">EN</span>
+        <span>PL</span>
+        <span>UA</span>
+      </div>
+    </header>
+
+    <section class="operator-bar">
+      <div class="operator-grid">
+        <div class="poster-thumb" id="posterThumb" role="button" tabindex="0" aria-label="Open event poster"></div>
+
+        <div>
+          <div class="event-kicker">Live show booking</div>
+          <h1>The Blues Brothers Soul Mission</h1>
+          <div class="event-subline">
+            A high-energy tribute night with brass, rhythm and iconic stage presence. <strong>Pick your seats</strong> and complete the order in a clean, quick checkout.
+          </div>
+        </div>
+
+        <div class="operator-meta">
+          <div class="meta-row">
+            <small>Date</small>
+            <strong>19 March 2026<br>7:30 PM</strong>
+          </div>
+          <div class="meta-row">
+            <small>Venue</small>
+            <strong>National Philharmonic<br>Warsaw</strong>
+          </div>
+          <div class="meta-row">
+            <small>Format</small>
+            <strong>Seated live show</strong>
+          </div>
+          <div class="meta-row">
+            <small>Payment</small>
+            <strong>Visa, Mastercard, BLIK</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="main-grid" id="mainGrid">
+      <div class="panel hall-panel">
+        <div class="hall-toolbar">
+          <button class="focus-toggle" id="focusToggle" type="button">Expand seating map to full width</button>
+          <div class="toolbar-note">More space for precise seat selection</div>
+        </div>
+
+        <div class="section-head">
+          <div>
+            <h2>Select seats</h2>
+            <p>Choose your seats and continue to checkout.</p>
+          </div>
+          <div class="step-badge">Step 1 of 3</div>
+        </div>
+
+        <div class="steps">
+          <div class="step active"><div class="step-inner"><strong>1. Seats</strong><span>Choose from the map</span></div></div>
+          <div class="step"><div class="step-inner"><strong>2. Details</strong><span>Buyer information</span></div></div>
+          <div class="step"><div class="step-inner"><strong>3. Payment</strong><span>Complete order</span></div></div>
+        </div>
+
+        <div class="stage">Stage</div>
+
+        <div class="seat-map">
+          <div class="scheme-layout">
+            <div class="side-sectors">
+              <div class="sector-card">
+                <div class="sector-label">Left Box A</div>
+                <div class="seat-group compact"><div class="seat"></div><div class="seat"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat"></div><div class="seat"></div></div>
+                <div class="seat-group compact"><div class="seat"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat"></div></div>
+                <div class="seat-group compact"><div class="seat"></div><div class="seat"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat"></div><div class="seat"></div></div>
+              </div>
+              <div class="sector-card">
+                <div class="sector-label">Left Box B</div>
+                <div class="seat-group medium"><div class="seat"></div><div class="seat"></div><div class="seat"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat"></div><div class="seat"></div><div class="seat"></div><div class="seat"></div></div>
+                <div class="seat-group medium"><div class="seat"></div><div class="seat"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat"></div><div class="seat"></div><div class="seat"></div></div>
+              </div>
+            </div>
+
+            <div class="parterre">
+              <div class="parterre-label">Stalls</div>
+              <div class="parterre-grid">
+                <div class="row-block">
+                  <div class="seat-group compact"><div class="seat"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat"></div></div>
+                  <div class="aisle">Aisle</div>
+                  <div class="seat-group compact"><div class="seat"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat"></div></div>
+                </div>
+                <div class="row-block">
+                  <div class="seat-group compact"><div class="seat"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat selected"></div><div class="seat selected"></div><div class="seat premium"></div><div class="seat"></div></div>
+                  <div class="aisle">A</div>
+                  <div class="seat-group compact"><div class="seat"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat"></div></div>
+                </div>
+                <div class="row-block">
+                  <div class="seat-group compact"><div class="seat"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat"></div></div>
+                  <div class="aisle">B</div>
+                  <div class="seat-group compact"><div class="seat"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat"></div></div>
+                </div>
+                <div class="row-block">
+                  <div class="seat-group compact"><div class="seat"></div><div class="seat"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat"></div><div class="seat"></div></div>
+                  <div class="aisle">C</div>
+                  <div class="seat-group compact"><div class="seat"></div><div class="seat"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat"></div><div class="seat"></div></div>
+                </div>
+                <div class="row-block">
+                  <div class="seat-group compact"><div class="seat"></div><div class="seat"></div><div class="seat"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat"></div><div class="seat"></div><div class="seat"></div></div>
+                  <div class="aisle">D</div>
+                  <div class="seat-group compact"><div class="seat"></div><div class="seat"></div><div class="seat"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat"></div><div class="seat"></div><div class="seat"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="side-sectors">
+              <div class="sector-card">
+                <div class="sector-label">Right Box A</div>
+                <div class="seat-group compact"><div class="seat"></div><div class="seat"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat"></div><div class="seat"></div></div>
+                <div class="seat-group compact"><div class="seat"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat"></div></div>
+                <div class="seat-group compact"><div class="seat"></div><div class="seat"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat"></div><div class="seat"></div></div>
+              </div>
+              <div class="sector-card">
+                <div class="sector-label">Right Box B</div>
+                <div class="seat-group medium"><div class="seat"></div><div class="seat"></div><div class="seat"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat"></div><div class="seat"></div><div class="seat"></div><div class="seat"></div></div>
+                <div class="seat-group medium"><div class="seat"></div><div class="seat"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat premium"></div><div class="seat"></div><div class="seat"></div><div class="seat"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="legend">
+            <span><i class="dot" style="background:#ffffff"></i> Standard</span>
+            <span><i class="dot" style="background:#dceeff"></i> Premium</span>
+            <span><i class="dot" style="background:linear-gradient(180deg,#ff845d,#ff5a2d)"></i> Selected</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel summary">
+        <div class="basket-header">
+          <small>Event</small>
+          <strong>The Blues Brothers Soul Mission</strong>
+          <div class="meta">19 March 2026, 7:30 PM<br>National Philharmonic, Warsaw</div>
+        </div>
+
+        <div class="basket-title">
+          <h3>Your order</h3>
+          <div class="basket-badge" id="basketBadge">2 seats selected</div>
+        </div>
+
+        <div class="basket-block">
+          <p class="summary-subtitle">Selected seats and payment summary.</p>
+          <div class="summary-highlight" id="summaryHighlight">Your seats are next to each other. Tickets will be sent by email right after payment.</div>
+
+          <div class="ticket-list" id="ticketList"></div>
+        </div>
+
+        <div class="basket-block">
+          <div class="basket-subtitle">Summary</div>
+          <div class="summary-block">
+            <div class="summary-line"><span>Tickets</span><span id="ticketsValue">290 PLN</span></div>
+            <div class="summary-line"><span>Service fee</span><span id="serviceFeeValue">12 PLN</span></div>
+            <div class="summary-line"><span>Email delivery</span><span style="color: var(--success);">Free</span></div>
+            <div><a class="promo-link" href="#">I have a promo code</a></div>
+            <div class="summary-total"><strong>Total</strong><strong id="totalValue">302 PLN</strong></div>
+          </div>
+        </div>
+
+        <button class="cta" type="button">Continue to buyer details</button>
+        <div class="microcopy">Tickets will be sent by email right after payment. Payment methods: BLIK, Visa and Mastercard.</div>
+
+        <div class="payment-list">
+          <div class="payment-pill">BLIK</div>
+          <div class="payment-pill">Visa</div>
+          <div class="payment-pill">Mastercard</div>
+        </div>
+      </aside>
+    </section>
+
+    <details class="mobile-basket" id="mobileBasket" open>
+      <summary class="mobile-basket-head">
+        <div class="mobile-basket-handle"></div>
+        <div class="mobile-basket-head-top">
+          <div class="mobile-basket-title">
+            <strong id="mobileBasketCount">2 seats selected</strong>
+            <span>Selected seats</span>
+          </div>
+          <div class="mobile-basket-total">
+            <strong id="mobileBasketTotal">302 PLN</strong>
+            <span>Total</span>
+          </div>
+          <span class="mobile-basket-toggle" id="mobileBasketToggle" aria-hidden="true">Hide</span>
+        </div>
+      </summary>
+      <div class="mobile-basket-preview" id="mobileBasketPreview">Basket always visible while selecting seats</div>
+      <div class="mobile-basket-body" id="mobileBasketBody">
+        <div class="mobile-basket-list" id="mobileBasketList"></div>
+        <div class="mobile-basket-summary">
+          <span class="ticket-meta" id="mobileBasketMeta">Service fee included</span>
+          <strong id="mobileBasketSummary">302 PLN</strong>
+        </div>
+        <button class="mobile-basket-cta" type="button">Continue to buyer details</button>
+      </div>
+    </details>
+  </div>
+
+  <div class="poster-overlay" id="posterOverlay" aria-hidden="true">
+    <div class="poster-modal" role="dialog" aria-modal="true" aria-label="Event poster">
+      <div class="poster-modal-art"></div>
+      <div class="poster-modal-body">
+        <span>Full poster preview with a light animated open, while keeping the checkout context intact.</span>
+        <button class="poster-close" id="posterClose" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const mainGrid = document.getElementById('mainGrid');
+    const focusToggle = document.getElementById('focusToggle');
+    const posterThumb = document.getElementById('posterThumb');
+    const posterOverlay = document.getElementById('posterOverlay');
+    const posterClose = document.getElementById('posterClose');
+    const seatNodes = Array.from(document.querySelectorAll('.seat-map .seat'));
+    const ticketList = document.getElementById('ticketList');
+    const basketBadge = document.getElementById('basketBadge');
+    const summaryHighlight = document.getElementById('summaryHighlight');
+    const ticketsValue = document.getElementById('ticketsValue');
+    const serviceFeeValue = document.getElementById('serviceFeeValue');
+    const totalValue = document.getElementById('totalValue');
+    const mobileBasket = document.getElementById('mobileBasket');
+    const mobileBasketToggle = document.getElementById('mobileBasketToggle');
+    const mobileBasketBody = document.getElementById('mobileBasketBody');
+    const mobileBasketCount = document.getElementById('mobileBasketCount');
+    const mobileBasketPreview = document.getElementById('mobileBasketPreview');
+    const mobileBasketTotal = document.getElementById('mobileBasketTotal');
+    const mobileBasketList = document.getElementById('mobileBasketList');
+    const mobileBasketMeta = document.getElementById('mobileBasketMeta');
+    const mobileBasketSummary = document.getElementById('mobileBasketSummary');
+
+    const currency = 'PLN';
+    const serviceFeePerSeat = 6;
+
+    const formatPrice = (value) => `${value} ${currency}`;
+    
+    const syncMobileBasketVisibility = () => {
+      if (!mobileBasket || !mobileBasketToggle || !mobileBasketBody) {
+        return;
+      }
+
+      const isOpen = mobileBasket.hasAttribute('open');
+      mobileBasketBody.hidden = !isOpen;
+      mobileBasketToggle.textContent = isOpen ? 'Hide' : 'Show';
+    };
+
+    const getCleanSeatLabel = (seat) => {
+      const sectorCard = seat.closest('.sector-card');
+      if (sectorCard) {
+        const sector = sectorCard.querySelector('.sector-label')?.textContent.trim() || 'Side sector';
+        const group = seat.closest('.seat-group');
+        const row = Array.from(sectorCard.querySelectorAll('.seat-group')).indexOf(group) + 1;
+        const seatNumber = Array.from(group.children).indexOf(seat) + 1;
+        return `${sector} - Row ${row} - Seat ${seatNumber}`;
+      }
+
+      const parterre = seat.closest('.parterre');
+      if (parterre) {
+        const group = seat.closest('.seat-group');
+        const rowBlock = seat.closest('.row-block');
+        const rowName = rowBlock?.querySelector('.aisle')?.textContent.trim() || 'A';
+        const sideGroups = rowBlock ? Array.from(rowBlock.querySelectorAll('.seat-group')) : [];
+        const sideIndex = sideGroups.indexOf(group);
+        const indexWithinGroup = Array.from(group.children).indexOf(seat);
+        const seatNumber = sideIndex === 1 ? indexWithinGroup + 9 : indexWithinGroup + 1;
+        const sector = parterre.querySelector('.parterre-label')?.textContent.trim() || 'Stalls';
+        return `${sector} - Row ${rowName} - Seat ${seatNumber}`;
+      }
+
+      return `Seat ${seatNodes.indexOf(seat) + 1}`;
+    };
+
+    const getCompactSeatLabel = (seat) => {
+      const sectorCard = seat.closest('.sector-card');
+      if (sectorCard) {
+        const sector = sectorCard.querySelector('.sector-label')?.textContent.trim() || 'Side';
+        const group = seat.closest('.seat-group');
+        const row = Array.from(sectorCard.querySelectorAll('.seat-group')).indexOf(group) + 1;
+        const seatNumber = Array.from(group.children).indexOf(seat) + 1;
+        return `${sector} R${row}-${seatNumber}`;
+      }
+
+      const parterre = seat.closest('.parterre');
+      if (parterre) {
+        const group = seat.closest('.seat-group');
+        const rowBlock = seat.closest('.row-block');
+        const rowName = rowBlock?.querySelector('.aisle')?.textContent.trim() || 'A';
+        const sideGroups = rowBlock ? Array.from(rowBlock.querySelectorAll('.seat-group')) : [];
+        const sideIndex = sideGroups.indexOf(group);
+        const indexWithinGroup = Array.from(group.children).indexOf(seat);
+        const seatNumber = sideIndex === 1 ? indexWithinGroup + 9 : indexWithinGroup + 1;
+        return `${rowName}-${seatNumber}`;
+      }
+
+      return `Seat ${seatNodes.indexOf(seat) + 1}`;
+    };
+
+    const seatPrice = (seat) => {
+      if (seat.closest('.parterre')) {
+        return 145;
+      }
+
+      return seat.classList.contains('premium') ? 165 : 125;
+    };
+
+    const getSeatLabel = (seat) => {
+      const sectorCard = seat.closest('.sector-card');
+      if (sectorCard) {
+        const sector = sectorCard.querySelector('.sector-label')?.textContent.trim() || 'Side sector';
+        const group = seat.closest('.seat-group');
+        const row = Array.from(sectorCard.querySelectorAll('.seat-group')).indexOf(group) + 1;
+        const seatNumber = Array.from(group.children).indexOf(seat) + 1;
+        return `${sector} • Row ${row} • Seat ${seatNumber}`;
+      }
+
+      const parterre = seat.closest('.parterre');
+      if (parterre) {
+        const group = seat.closest('.seat-group');
+        const rowBlock = seat.closest('.row-block');
+        const rowName = rowBlock?.querySelector('.aisle')?.textContent.trim() || 'A';
+        const sideGroups = rowBlock ? Array.from(rowBlock.querySelectorAll('.seat-group')) : [];
+        const sideIndex = sideGroups.indexOf(group);
+        const indexWithinGroup = Array.from(group.children).indexOf(seat);
+        const seatNumber = sideIndex === 1 ? indexWithinGroup + 9 : indexWithinGroup + 1;
+        const sector = parterre.querySelector('.parterre-label')?.textContent.trim() || 'Stalls';
+        return `${sector} • Row ${rowName} • Seat ${seatNumber}`;
+      }
+
+      return `Seat ${seatNodes.indexOf(seat) + 1}`;
+    };
+
+    const annotateSeats = () => {
+      seatNodes.forEach((seat) => {
+        seat.setAttribute('role', 'button');
+        seat.setAttribute('tabindex', '0');
+        seat.dataset.label = getCleanSeatLabel(seat);
+        seat.dataset.shortLabel = getCompactSeatLabel(seat);
+        seat.dataset.type = seat.classList.contains('premium') ? 'Premium ticket' : 'Standard ticket';
+        seat.dataset.price = String(seatPrice(seat));
+        seat.setAttribute('aria-label', seat.dataset.label);
+      });
+    };
+
+    const renderBasket = () => {
+      if (!ticketList || !basketBadge || !summaryHighlight || !ticketsValue || !serviceFeeValue || !totalValue) {
+        return;
+      }
+
+      const selectedSeats = seatNodes.filter((seat) => seat.classList.contains('selected'));
+      const ticketsTotal = selectedSeats.reduce((sum, seat) => sum + Number(seat.dataset.price || 0), 0);
+      const serviceFee = selectedSeats.length * serviceFeePerSeat;
+      const total = ticketsTotal + serviceFee;
+
+      basketBadge.textContent = selectedSeats.length
+        ? `${selectedSeats.length} seat${selectedSeats.length > 1 ? 's' : ''} selected`
+        : 'No seats selected';
+
+      summaryHighlight.textContent = selectedSeats.length
+        ? 'Selected tickets will be sent by email right after payment. Remove any seat from the basket or directly from the map.'
+        : 'Choose seats on the map to add them to the order. Your basket will update instantly.';
+
+      ticketsValue.textContent = formatPrice(ticketsTotal);
+      serviceFeeValue.textContent = formatPrice(serviceFee);
+      totalValue.textContent = formatPrice(total);
+
+      if (mobileBasketCount && mobileBasketPreview && mobileBasketTotal && mobileBasketList && mobileBasketMeta && mobileBasketSummary) {
+        const selectedLabels = selectedSeats.map((seat) => seat.dataset.shortLabel || seat.dataset.label);
+        const compactPreview = selectedLabels.length
+          ? `${selectedLabels.slice(0, 2).join(', ')}${selectedLabels.length > 2 ? ` +${selectedLabels.length - 2} more` : ''}`
+          : 'Tap any seat on the map to add it here';
+
+        mobileBasketCount.textContent = selectedSeats.length
+          ? `${selectedSeats.length} seat${selectedSeats.length > 1 ? 's' : ''} selected`
+          : 'No seats selected';
+        mobileBasketPreview.textContent = compactPreview;
+        mobileBasketTotal.textContent = formatPrice(total);
+        mobileBasketSummary.textContent = formatPrice(total);
+        mobileBasketMeta.textContent = selectedSeats.length
+          ? `Tickets ${formatPrice(ticketsTotal)} + fee ${formatPrice(serviceFee)}`
+          : 'Tap any seat on the map to add it here';
+
+        mobileBasketList.innerHTML = selectedSeats.length
+          ? selectedSeats.map((seat) => `
+              <div class="mobile-basket-item">
+                <div class="mobile-basket-item-main">
+                  <strong>${seat.dataset.label}</strong>
+                  <span>${seat.dataset.type}</span>
+                </div>
+                <div class="mobile-basket-item-actions">
+                  <strong>${formatPrice(Number(seat.dataset.price || 0))}</strong>
+                  <button class="mobile-basket-remove" type="button" data-seat-index="${seatNodes.indexOf(seat)}" aria-label="Remove ${seat.dataset.label} from basket">x</button>
+                </div>
+              </div>
+            `).join('')
+          : '<div class="ticket-empty">No seats selected yet. Tap any seat on the map to add it here.</div>';
+      }
+
+      ticketList.innerHTML = selectedSeats.length
+        ? selectedSeats.map((seat, index) => `
+            <article class="ticket">
+              <div class="ticket-top">
+                <div class="ticket-info">
+                  <strong>${seat.dataset.label}</strong>
+                  <div class="ticket-meta">${seat.dataset.type}</div>
+                </div>
+                <div class="ticket-actions">
+                  <span class="ticket-price">${formatPrice(Number(seat.dataset.price || 0))}</span>
+                  <button class="ticket-remove" type="button" data-seat-index="${seatNodes.indexOf(seat)}" aria-label="Remove ${seat.dataset.label} from basket">×</button>
+                </div>
+              </div>
+            </article>
+          `).join('')
+        : '<div class="ticket-empty">No seats selected yet. Tap any seat on the map to add it here.</div>';
+    };
+
+    const toggleSeat = (seat) => {
+      seat.classList.toggle('selected');
+      seat.setAttribute('aria-pressed', seat.classList.contains('selected') ? 'true' : 'false');
+      renderBasket();
+    };
+
+    if (mainGrid && focusToggle) {
+      focusToggle.addEventListener('click', () => {
+        const enabled = mainGrid.classList.toggle('focus-mode');
+        focusToggle.textContent = enabled
+          ? 'Show order panel again'
+          : 'Expand seating map to full width';
+      });
+    }
+
+    if (posterThumb && posterOverlay && posterClose) {
+      const openPoster = () => {
+        posterOverlay.classList.add('open');
+        posterOverlay.setAttribute('aria-hidden', 'false');
+      };
+
+      const closePoster = () => {
+        posterOverlay.classList.remove('open');
+        posterOverlay.setAttribute('aria-hidden', 'true');
+      };
+
+      posterThumb.addEventListener('click', openPoster);
+      posterThumb.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          openPoster();
+        }
+      });
+      posterClose.addEventListener('click', closePoster);
+      posterOverlay.addEventListener('click', (event) => {
+        if (event.target === posterOverlay) {
+          closePoster();
+        }
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && posterOverlay.classList.contains('open')) {
+          closePoster();
+        }
+      });
+    }
+
+    annotateSeats();
+    seatNodes.forEach((seat) => {
+      seat.setAttribute('aria-pressed', seat.classList.contains('selected') ? 'true' : 'false');
+
+      seat.addEventListener('click', () => {
+        toggleSeat(seat);
+      });
+
+      seat.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          toggleSeat(seat);
+        }
+      });
+    });
+
+    if (ticketList) {
+      ticketList.addEventListener('click', (event) => {
+        const target = event.target.closest('.ticket-remove');
+        if (!target) {
+          return;
+        }
+
+        const index = Number(target.dataset.seatIndex);
+        const seat = seatNodes[index];
+        if (seat) {
+          seat.classList.remove('selected');
+          seat.setAttribute('aria-pressed', 'false');
+          renderBasket();
+        }
+      });
+    }
+
+    if (mobileBasket && mobileBasketToggle && mobileBasketBody) {
+      mobileBasket.addEventListener('toggle', syncMobileBasketVisibility);
+    }
+
+    if (mobileBasketList) {
+      mobileBasketList.addEventListener('click', (event) => {
+        const target = event.target.closest('.mobile-basket-remove');
+        if (!target) {
+          return;
+        }
+
+        const index = Number(target.dataset.seatIndex);
+        const seat = seatNodes[index];
+        if (seat) {
+          seat.classList.remove('selected');
+          seat.setAttribute('aria-pressed', 'false');
+          renderBasket();
+        }
+      });
+    }
+
+    syncMobileBasketVisibility();
+    renderBasket();
+  </script>
+</body>
+</html>
